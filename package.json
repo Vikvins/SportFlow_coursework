@@ -1,0 +1,21 @@
+{
+  "name": "sport-coursework",
+  "version": "1.0.0",
+  "description": "Client-server coursework app for sport training planning.",
+  "type": "module",
+  "scripts": {
+    "start": "node --no-warnings server.mjs",
+    "dev": "node --no-warnings server.mjs",
+    "test": "node --test"
+  },
+  "keywords": [
+    "coursework",
+    "client-server",
+    "sport"
+  ],
+  "author": "V. Chekalina",
+  "license": "MIT",
+  "dependencies": {
+    "pdf-parse": "^2.4.5"
+  }
+}

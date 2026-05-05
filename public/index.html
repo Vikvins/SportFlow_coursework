@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SportFlow</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <aside class="sidebar">
+        <div>
+          <p class="eyebrow">Курсовая работа</p>
+          <h1>SportFlow</h1>
+          <p class="subtle">Ваш спортивный дневник тренировок и достижений</p>
+        </div>
+        <nav class="nav" aria-label="Главная навигация">
+          <button class="nav-button active" data-view="dashboard" type="button">Обзор</button>
+          <button class="nav-button" data-view="workouts" type="button">Тренировки</button>
+          <button class="nav-button" data-view="goals" type="button">Цели</button>
+          <button class="nav-button" data-view="profile" type="button">Профиль</button>
+        </nav>
+        <button class="ghost full" id="logoutButton" type="button">Выйти</button>
+      </aside>
+
+      <section class="content">
+        <section class="auth-panel" id="authPanel">
+          <div class="auth-copy">
+            <h2>Спортивный дневник с личным API</h2>
+          </div>
+          <form class="form" id="authForm">
+            <div class="segmented">
+              <button class="segment active" type="button" data-auth-mode="login">Вход</button>
+              <button class="segment" type="button" data-auth-mode="register">Регистрация</button>
+            </div>
+            <label class="field register-only">
+              Имя
+              <input name="name" autocomplete="name" placeholder="Ваше имя" />
+            </label>
+            <label class="field">
+              Email
+              <input name="email" type="email" autocomplete="email" placeholder="student@example.com" required />
+            </label>
+            <label class="field">
+              Пароль
+              <input name="password" type="password" autocomplete="current-password" minlength="6" placeholder="Не менее 6 символов" required />
+            </label>
+            <label class="field register-only">
+              Город
+              <select name="city">
+                <option>Москва</option>
+                <option>Санкт-Петербург</option>
+                <option>Казань</option>
+                <option>Сочи</option>
+                <option>Новосибирск</option>
+              </select>
+            </label>
+            <button class="primary full" type="submit" id="authSubmit">Войти</button>
+            <p class="message" id="authMessage" role="status"></p>
+          </form>
+        </section>
+
+        <section class="workspace hidden" id="workspace">
+          <header class="topbar">
+            <div>
+              <p class="eyebrow" id="todayLabel">Сегодня</p>
+              <h2 id="viewTitle">Обзор</h2>
+            </div>
+            <div class="top-actions">
+              <button class="ghost" id="exportButton" type="button">Экспорт Excel</button>
+              <button class="primary" id="refreshButton" type="button">Обновить</button>
+            </div>
+          </header>
+
+          <section class="view" id="dashboardView">
+            <div class="metric-grid">
+              <article class="metric">
+                <span>Тренировок</span>
+                <strong id="statWorkouts">0</strong>
+              </article>
+              <article class="metric">
+                <span>Минут</span>
+                <strong id="statMinutes">0</strong>
+              </article>
+              <article class="metric">
+                <span>Средняя</span>
+                <strong id="statAverage">0</strong>
+              </article>
+            </div>
+            <div class="split">
+              <article class="panel">
+                <div class="panel-head">
+                  <h3>Погода для улицы</h3>
+                  <button class="ghost" id="weatherButton" type="button">Проверить</button>
+                </div>
+                <div class="weather" id="weatherBox">Нет данных</div>
+              </article>
+              <article class="panel">
+                <h3>Минуты по видам спорта</h3>
+                <div class="bars" id="sportBars"></div>
+              </article>
+            </div>
+            <article class="panel">
+              <h3>Последние тренировки</h3>
+              <div class="list" id="recentWorkouts"></div>
+            </article>
+          </section>
+
+          <section class="view hidden" id="workoutsView">
+            <form class="form inline-form" id="workoutForm">
+              <input name="id" type="hidden" />
+              <label class="field">
+                Название
+                <input name="title" placeholder="Интервальная пробежка" required />
+              </label>
+              <label class="field">
+                Вид спорта
+                <select name="sport" required>
+                  <option>Бег</option>
+                  <option>Фитнес</option>
+                  <option>Плавание</option>
+                  <option>Велосипед</option>
+                  <option>Йога</option>
+                </select>
+              </label>
+              <label class="field">
+                Дата
+                <input name="date" type="date" required />
+              </label>
+              <label class="field">
+                Минуты
+                <input name="minutes" type="number" min="5" max="600" value="45" required />
+              </label>
+              <label class="field">
+                Интенсивность
+                <select name="intensity">
+                  <option value="low">Низкая</option>
+                  <option value="medium" selected>Средняя</option>
+                  <option value="high">Высокая</option>
+                </select>
+              </label>
+              <label class="field wide">
+                Комментарий
+                <input name="notes" placeholder="Самочувствие, темп, результат" />
+              </label>
+              <div class="form-actions">
+                <button class="primary" type="submit" id="workoutSubmit">Добавить</button>
+                <button class="ghost hidden" type="button" id="workoutCancel">Отмена</button>
+              </div>
+            </form>
+
+            <form class="filters" id="workoutFilters">
+              <label class="field">
+                Вид спорта
+                <select name="sport">
+                  <option value="">Все</option>
+                  <option>Бег</option>
+                  <option>Фитнес</option>
+                  <option>Плавание</option>
+                  <option>Велосипед</option>
+                  <option>Йога</option>
+                </select>
+              </label>
+              <label class="field">
+                С даты
+                <input name="from" type="date" />
+              </label>
+              <label class="field">
+                По дату
+                <input name="to" type="date" />
+              </label>
+              <button class="ghost" type="submit">Применить</button>
+              <button class="ghost" type="button" id="clearFilters">Сбросить</button>
+            </form>
+
+            <div class="list" id="workoutList"></div>
+          </section>
+
+          <section class="view hidden" id="goalsView">
+            <form class="form inline-form" id="goalForm">
+              <input name="id" type="hidden" />
+              <label class="field wide">
+                Цель
+                <input name="title" placeholder="Набрать 600 минут активности" required />
+              </label>
+              <label class="field">
+                Метрика
+                <select name="metric">
+                  <option value="minutes">Минуты</option>
+                  <option value="workouts">Тренировки</option>
+                </select>
+              </label>
+              <label class="field">
+                Значение
+                <input name="target" type="number" min="1" value="600" required />
+              </label>
+              <label class="field">
+                Дедлайн
+                <input name="deadline" type="date" required />
+              </label>
+              <div class="form-actions">
+                <button class="primary" type="submit" id="goalSubmit">Сохранить</button>
+                <button class="ghost hidden" type="button" id="goalCancel">Отмена</button>
+              </div>
+            </form>
+            <div class="list" id="goalList"></div>
+          </section>
+
+          <section class="view hidden" id="profileView">
+            <article class="panel profile">
+              <div class="profile-hero">
+                <div class="avatar" id="profileAvatar">S</div>
+                <div>
+                  <p class="eyebrow">Личный профиль</p>
+                  <h3 id="profileName">Профиль</h3>
+                </div>
+              </div>
+              <div class="profile-grid">
+                <div>
+                  <span>Email</span>
+                  <strong id="profileEmail"></strong>
+                </div>
+                <div>
+                  <span>Город</span>
+                  <strong id="profileCity"></strong>
+                </div>
+                <div>
+                  <span>В проекте с</span>
+                  <strong id="profileSince"></strong>
+                </div>
+              </div>
+              <div class="profile-insights">
+                <article>
+                  <span>Любимый спорт</span>
+                  <strong id="profileTopSport">Нет данных</strong>
+                </article>
+                <article>
+                  <span>Самая длинная</span>
+                  <strong id="profileLongest">0 мин</strong>
+                </article>
+                <article>
+                  <span>Средняя нагрузка</span>
+                  <strong id="profileAverage">0 мин</strong>
+                </article>
+              </div>
+              <div class="profile-visuals">
+                <div>
+                  <div class="panel-head compact">
+                    <h3>Активность</h3>
+                    <span class="meta">последние тренировки</span>
+                  </div>
+                  <div class="mini-chart" id="profileMiniChart"></div>
+                </div>
+                <div>
+                  <div class="panel-head compact">
+                    <h3>Цели</h3>
+                    <span class="meta">прогресс</span>
+                  </div>
+                  <div class="goal-rings" id="profileGoalRings"></div>
+                </div>
+              </div>
+              <div class="profile-summary">
+                <p id="profileActivity"></p>
+                <p class="subtle">Здесь собрана личная информация аккаунта и короткая сводка по спортивному прогрессу</p>
+              </div>
+            </article>
+          </section>
+        </section>
+      </section>
+    </main>
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

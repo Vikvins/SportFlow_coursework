@@ -1,0 +1,7 @@
+node_modules/
+data/*.json
+data/*.log
+data/*.sqlite
+data/*.sqlite-*
+!data/.gitkeep
+.env
